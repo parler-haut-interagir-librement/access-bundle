@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70db044213a11fe5e25e6fe325e0cdd0942fb8543f5aa7e91063536a0e0fe0a9 -->
+<!-- phil-dev source-sha256=9b0777bb185a3f1a0cf0ec9823fb648806ae5e29989c2edbf4328252664f09ba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/access-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.2-alpha - 2026-12-18
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
+
+### Sécurité
+
+- Exige `symfony/ux-twig-component` en 3.9.1 : la version de sécurité de Symfony UX du 2026-12-16 l'associe au
+  `symfony/ux-live-component` corrigé, qui l'exige, et les versions antérieures ne sont plus acceptées.
+  `symfony/ux-twig-component` n'a pas d'avis propre ; les avis de `symfony/ux-live-component` qu'il accompagne :
+  `CVE-2026-152708`, `CVE-2026-152709`, `CVE-2026-152722`, `CVE-2026-152727`, `CVE-2026-152733`, `CVE-2026-152734` et
+  `CVE-2026-153407`.
 
 ## 0.3.1-alpha - 2026-12-16
 

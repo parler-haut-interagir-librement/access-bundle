@@ -10,7 +10,7 @@ Then register the bundle in `config/bundles.php`:
 Phil\AccessBundle\PhilAccessBundle::class => ['all' => true],
 ```
 
-The package needs PHP 8.5 or later, Symfony 8.2 or later and Doctrine DBAL 4.5 or later. The voters need
+The package needs PHP 8.5 or later, Symfony 8.2.2 or later and Doctrine DBAL 4.5 or later. The voters need
 SecurityBundle; the Twig functions TwigBundle; the components Symfony UX Twig Component and the recipes of the PHIL UX
 kit; the EasyAdmin voter EasyAdmin 5.11.2 or later. Each integration is registered only when its bundle is enabled.
 
@@ -47,8 +47,8 @@ turn; see [Tenants](tenants.md#purging-every-tenant).
 The banner and the summary draw the recipes `Alert`, `Badge`, `Button` and `Table`:
 
 ```sh
-php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d346130a3edb0e53770b16221f80fefa4bebfc00279b4a1b8695cde8d347a62 -->
+<!-- phil-dev source-sha256=6790010f67ce09f5ae38dab3ebdf37e558d74045796a5c794038db88b7d15d9e -->
 # Installation
 
 ```sh
@@ -11,7 +11,7 @@ Enregistrez ensuite le bundle dans `config/bundles.php` :
 Phil\AccessBundle\PhilAccessBundle::class => ['all' => true],
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente et Doctrine DBAL 4.5 ou
+Le paquet exige PHP 8.5 ou une version plus récente, Symfony 8.2.2 ou une version plus récente et Doctrine DBAL 4.5 ou
 une version plus récente. Les voters exigent SecurityBundle ; les fonctions Twig, TwigBundle ; les composants, Symfony
 UX Twig Component et les recettes du kit PHIL UX ; le voter d'EasyAdmin, EasyAdmin 5.11.2 ou une version plus récente.
 Chaque intégration n'est enregistrée que lorsque son bundle est activé.
@@ -50,8 +50,8 @@ qui purge chaque locataire à tour de rôle ; voir [Locataires](tenants.md#purge
 La bannière et le résumé dessinent les recettes `Alert`, `Badge`, `Button` et `Table` :
 
 ```sh
-php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
