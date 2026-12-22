@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b0777bb185a3f1a0cf0ec9823fb648806ae5e29989c2edbf4328252664f09ba -->
+<!-- phil-dev source-sha256=fedaab30a39da3049384dfc2c2808a921b2c1e9702fa23e6c4061faedda5aa02 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/access-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.3-alpha - 2026-12-22
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/tenancy-bundle` 0.3, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
+- Le bandeau « voir comme ce membre » prend le nouvel `Alert` de `phil/ux-kit-bundle` sans rôle : rendu avec la
+  page, il est lu dans son flux au lieu d'être annoncé en `status`.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.3.2-alpha - 2026-12-18
 
