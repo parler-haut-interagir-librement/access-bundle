@@ -8,6 +8,7 @@ use Phil\AccessBundle\Application\AccessGroups;
 use Phil\AccessBundle\Application\AccessSubject;
 use Phil\AccessBundle\Application\AuthZenEvaluation;
 use Phil\AccessBundle\Application\Contract\CurrentMember;
+use Phil\AccessBundle\Application\Contract\SubjectErasure;
 use Phil\AccessBundle\Application\Contract\TuplePartitions;
 use Phil\AccessBundle\Application\Contract\ViewAsStore;
 use Phil\AccessBundle\Application\ItemAccess;
@@ -17,17 +18,17 @@ use Phil\AccessBundle\Application\Spaces;
 use Phil\AccessBundle\Application\ViewAs;
 use Phil\AccessBundle\Domain\ValueObject\SharingLevels;
 use Phil\AccessBundle\Infrastructure\Console\PurgeCommand;
+use Phil\AccessBundle\Infrastructure\Dbal\DbalSubjectErasure;
 use Phil\AccessBundle\Infrastructure\Dbal\DbalTuplePartitions;
 use Phil\AccessBundle\Infrastructure\DependencyInjection\AccessServices;
 use Phil\AccessBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
-use Phil\AccessBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\AccessBundle\Infrastructure\Http\ViewAsController;
 use Phil\AccessBundle\Infrastructure\Security\AccessVoter;
+use Phil\AccessBundle\Infrastructure\Security\TokenAccess;
 use Phil\AccessBundle\Infrastructure\Session\SessionViewAsStore;
 use Phil\AccessBundle\Infrastructure\Twig\AccessExtension;
 use Phil\AccessBundle\Infrastructure\Twig\Components\AccessSummaryComponent;
 use Phil\AccessBundle\Infrastructure\Twig\Components\ViewAsBannerComponent;
-use Phil\AccessBundle\Infrastructure\Twig\KitComponents;
 use Phil\AccessBundle\PhilAccessBundle;
 use Phil\ResourcePermissions\Budget;
 use Phil\ResourcePermissions\Contract\RelationCheck;
@@ -103,6 +104,8 @@ final class AccessServicesWiringTest extends TestCase
         self::assertFalse($container->getAlias(TuplePartitions::class)->isPublic());
         self::assertEquals([new Reference('doctrine.dbal.default_connection'), 'phil_relation_tuple'], $container->getDefinition(DbalTuplePartitions::class)->getArguments());
         self::assertEquals([new Reference('doctrine.dbal.access_connection'), 'access_tuple'], $this->load([['item_kinds' => ['page'], 'connection' => 'access', 'table' => 'access_tuple']])->getDefinition(DbalTuplePartitions::class)->getArguments());
+        self::assertSame(DbalSubjectErasure::class, (string) $container->getAlias(SubjectErasure::class));
+        self::assertEquals([new Reference('doctrine.dbal.default_connection'), 'phil_relation_tuple', new Reference(TuplePartitions::class)], $container->getDefinition(DbalSubjectErasure::class)->getArguments());
         $this->assertModelServices($container);
     }
 
@@ -116,6 +119,7 @@ final class AccessServicesWiringTest extends TestCase
         self::assertTrue($store->isPublic());
         self::assertFalse($container->hasAlias(TuplePartitions::class), 'Tuples in memory have no list of partitions of their own.');
         self::assertFalse($container->hasDefinition(DbalTuplePartitions::class));
+        self::assertFalse($container->hasAlias(SubjectErasure::class));
         $this->assertModelServices($container);
     }
 
@@ -134,10 +138,11 @@ final class AccessServicesWiringTest extends TestCase
     {
         $container = $this->load([['item_kinds' => ['page']]], self::BUNDLES);
 
-        self::assertEquals([new Reference(ItemAccess::class), new Reference(SharingLevels::class), new Reference(ViewAs::class)], $container->getDefinition(AccessVoter::class)->getArguments());
+        self::assertEquals([new Reference(TokenAccess::class), new Reference(SharingLevels::class)], $container->getDefinition(AccessVoter::class)->getArguments());
+        self::assertEquals([new Reference(ItemAccess::class), new Reference(CurrentMember::class), new Reference(ViewAs::class)], $container->getDefinition(TokenAccess::class)->getArguments());
         self::assertEquals([new Reference(ItemAccess::class), new Reference(Items::class), new Reference(AccessSubject::class), new Reference(ViewAs::class)], $container->getDefinition(AccessExtension::class)->getArguments());
-        self::assertEquals([new Reference(ViewAs::class), new Reference(KitComponents::class), new Reference('router'), new Reference('security.csrf.token_manager')], $container->getDefinition(ViewAsBannerComponent::class)->getArguments());
-        self::assertEquals([new Reference(ItemAccess::class), new Reference(Items::class), new Reference(Sharing::class), new Reference(SharingLevels::class), new Reference(KitComponents::class)], $container->getDefinition(AccessSummaryComponent::class)->getArguments());
+        self::assertEquals([new Reference(ViewAs::class), new Reference('router'), new Reference('security.csrf.token_manager')], $container->getDefinition(ViewAsBannerComponent::class)->getArguments());
+        self::assertEquals([new Reference(ItemAccess::class), new Reference(Items::class), new Reference(Sharing::class), new Reference(SharingLevels::class)], $container->getDefinition(AccessSummaryComponent::class)->getArguments());
         self::assertTrue($container->getDefinition(ViewAsController::class)->isPublic());
         self::assertEquals([new Reference(TupleStore::class), null, new Reference(TuplePartitions::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(PurgeCommand::class)->getArguments());
     }
@@ -150,7 +155,6 @@ final class AccessServicesWiringTest extends TestCase
         $passes = array_map(static fn (object $pass): string => $pass::class, $container->getCompilerPassConfig()->getPasses());
 
         self::assertContains(CsrfProtectionPass::class, $passes);
-        self::assertContains(KitSubdirectoryPass::class, $passes);
     }
 
     public function testTheDbalStoreIsAChoiceOfTheConfiguration(): void

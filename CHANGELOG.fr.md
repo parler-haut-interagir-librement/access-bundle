@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fedaab30a39da3049384dfc2c2808a921b2c1e9702fa23e6c4061faedda5aa02 -->
+<!-- phil-dev source-sha256=84075027c4af0a83b0db3108f02f9ffb11cdd5718bf0b5c63893966b1d12d21c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,41 @@
 Tous les changements notables de `phil/access-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.4.0-alpha - 2026-12-26
+
+### Ajouté
+
+- `Application\Contract\SubjectErasure` supprime ce qui a été donné à une personne sur certains types d'objets dans
+  chaque partition, sans entrer dans un locataire. `phil/organizations-bundle` 0.5 l'appelle quand un membre est effacé.
+- `Application\Contract\UserMember` dit quel membre est un utilisateur, pour `isGrantedForUser()`. Le membre courant du
+  bundle l'implémente ; le service de `phil_access.current_member` le fait pour répondre d'un autre utilisateur.
+
+### Modifié
+
+- **Rupture.** Le bundle exige `phil/ux-kit-bundle` 0.11, dont le bundle est à enregistrer, et nomme les recettes par
+  son `phil_ux_kit()`. L'option `phil_access.kit_subdirectory`, la classe `KitComponents` et la méthode `kit()` des deux
+  composants disparaissent : écrivez `phil_ux_kit.components.subdirectory` à la place de l'option, et `phil_ux_kit()` à
+  la place de `this.kit()` dans un gabarit qui remplace l'un de ceux du bundle.
+- Les recettes qu'appellent les gabarits sont déclarées dans `composer.json` : le kit journalise celles que
+  l'application n'a pas installées, avec les commandes qui les installent.
+- `AccessGroups::leave()`, `AccessGroups::members()` et `Sharing::unshare()` acceptent un groupe que la configuration ne
+  déclare plus, et ne refusent donc plus un nom mal écrit. `join()` et `share()` le refusent toujours.
+- La documentation dit comment finit une durée d'un mois après le 31.
+
+### Sécurité
+
+- Deux changements simultanés de la visibilité, du propriétaire ou de l'espace d'un élément ne s'additionnent plus : une
+  page mise à la fois à `Everyone` et à `Admins` restait publique sous une visibilité qui se lisait `Admins`, et deux
+  transferts laissaient un second propriétaire caché. Seul le dernier changement reste. Une visibilité efface aussi ce
+  qu'une autre a écrit dans un espace que l'élément a quitté.
+- `isGrantedForUser()` répond pour l'utilisateur qu'il nomme, ou pour un visiteur sans utilisateur, au lieu du membre
+  connecté. Un site qui a son propre `CurrentMember` y implémente `UserMember` ; d'ici là, chaque utilisateur nommé est
+  refusé.
+- Exige `phil/resource-permissions` 0.3, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Refuse `phil/tenancy-bundle` avant la 0.4.0-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.3.3-alpha - 2026-12-22
 

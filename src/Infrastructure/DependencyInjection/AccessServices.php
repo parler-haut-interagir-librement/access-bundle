@@ -11,6 +11,7 @@ use Phil\AccessBundle\Application\AccessSubject;
 use Phil\AccessBundle\Application\AuthZenEvaluation;
 use Phil\AccessBundle\Application\Contract\CurrentMember;
 use Phil\AccessBundle\Application\Contract\ModelContributor;
+use Phil\AccessBundle\Application\Contract\SubjectErasure;
 use Phil\AccessBundle\Application\Contract\TuplePartitions;
 use Phil\AccessBundle\Application\Contract\ViewAsStore;
 use Phil\AccessBundle\Application\ItemAccess;
@@ -24,18 +25,19 @@ use Phil\AccessBundle\Domain\Status\Visibility;
 use Phil\AccessBundle\Domain\ValueObject\AccessGroup;
 use Phil\AccessBundle\Domain\ValueObject\SharingLevels;
 use Phil\AccessBundle\Infrastructure\Console\PurgeCommand;
+use Phil\AccessBundle\Infrastructure\Dbal\DbalSubjectErasure;
 use Phil\AccessBundle\Infrastructure\Dbal\DbalTuplePartitions;
 use Phil\AccessBundle\Infrastructure\EasyAdmin\EasyAdminAccessVoter;
 use Phil\AccessBundle\Infrastructure\Http\ViewAsController;
 use Phil\AccessBundle\Infrastructure\Http\ViewAsGuard;
 use Phil\AccessBundle\Infrastructure\Security\AccessVoter;
+use Phil\AccessBundle\Infrastructure\Security\TokenAccess;
 use Phil\AccessBundle\Infrastructure\Security\TokenCurrentMember;
 use Phil\AccessBundle\Infrastructure\Session\SessionViewAsStore;
 use Phil\AccessBundle\Infrastructure\Tenancy\TenancyTupleScope;
 use Phil\AccessBundle\Infrastructure\Twig\AccessExtension;
 use Phil\AccessBundle\Infrastructure\Twig\Components\AccessSummaryComponent;
 use Phil\AccessBundle\Infrastructure\Twig\Components\ViewAsBannerComponent;
-use Phil\AccessBundle\Infrastructure\Twig\KitComponents;
 use Phil\ResourcePermissions\Budget;
 use Phil\ResourcePermissions\Contract\RelationCheck;
 use Phil\ResourcePermissions\Contract\TupleScope;
@@ -75,7 +77,6 @@ use Symfony\Component\DependencyInjection\Reference;
  *     current_member: ?string,
  *     view_as: array{redirect: string, read_only: bool},
  *     easyadmin: array{actions: ?array<string, string>},
- *     kit_subdirectory: ?string,
  * }
  */
 final class AccessServices
@@ -95,15 +96,18 @@ final class AccessServices
         self::registerModel($container, $config);
         self::registerApplication($container, $config);
 
+        $container->register(TokenAccess::class, TokenAccess::class)
+            ->setArguments([new Reference(ItemAccess::class), new Reference(CurrentMember::class), new Reference(ViewAs::class)]);
+
         if (self::isEnabled($container, 'SecurityBundle')) {
             $container->register(AccessVoter::class, AccessVoter::class)
-                ->setArguments([new Reference(ItemAccess::class), new Reference(SharingLevels::class), new Reference(ViewAs::class)])
+                ->setArguments([new Reference(TokenAccess::class), new Reference(SharingLevels::class)])
                 ->addTag('security.voter');
         }
 
         if (self::isEnabled($container, 'EasyAdminBundle')) {
             $container->register(EasyAdminAccessVoter::class, EasyAdminAccessVoter::class)
-                ->setArguments([new Reference(ItemAccess::class), new Reference(SharingLevels::class), $config['easyadmin']['actions'] ?? self::defaultActions($levels)])
+                ->setArguments([new Reference(TokenAccess::class), new Reference(SharingLevels::class), $config['easyadmin']['actions'] ?? self::defaultActions($levels)])
                 ->addTag('security.voter');
         }
 
@@ -114,12 +118,11 @@ final class AccessServices
         }
 
         if (self::isEnabled($container, 'TwigComponentBundle')) {
-            $container->register(KitComponents::class, KitComponents::class)->setArguments([$config['kit_subdirectory']]);
             $container->register(ViewAsBannerComponent::class, ViewAsBannerComponent::class)
-                ->setArguments([new Reference(ViewAs::class), new Reference(KitComponents::class), new Reference('router'), new Reference('security.csrf.token_manager')])
+                ->setArguments([new Reference(ViewAs::class), new Reference('router'), new Reference('security.csrf.token_manager')])
                 ->setAutoconfigured(true);
             $container->register(AccessSummaryComponent::class, AccessSummaryComponent::class)
-                ->setArguments([new Reference(ItemAccess::class), new Reference(Items::class), new Reference(Sharing::class), new Reference(SharingLevels::class), new Reference(KitComponents::class)])
+                ->setArguments([new Reference(ItemAccess::class), new Reference(Items::class), new Reference(Sharing::class), new Reference(SharingLevels::class)])
                 ->setAutoconfigured(true);
         }
 
@@ -194,6 +197,8 @@ final class AccessServices
             $container->setAlias(TupleStore::class, DbalTupleStore::class)->setPublic(true);
             $container->register(DbalTuplePartitions::class, DbalTuplePartitions::class)->setArguments([$connection, $config['table']]);
             $container->setAlias(TuplePartitions::class, DbalTuplePartitions::class);
+            $container->register(DbalSubjectErasure::class, DbalSubjectErasure::class)->setArguments([$connection, $config['table'], new Reference(TuplePartitions::class)]);
+            $container->setAlias(SubjectErasure::class, DbalSubjectErasure::class);
             $container->register(TupleSchemaListener::class, TupleSchemaListener::class)
                 ->setArguments([$connection, new Reference(DbalTupleStore::class)])
                 ->addTag('doctrine.event_listener', ['event' => 'postGenerateSchema']);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8cd683de3299da7cc6fb8e395f52e5f85824420703e3ee81b639069e7f93026 -->
+<!-- phil-dev source-sha256=f691255bf0a28b320209edc99c0207df133d52a90236800d2de768a8fd0dedc5 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -25,10 +25,12 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\AccessBundle\Application\AuthZenEvaluation` | Une évaluation d'accès AuthZEN 1.0 répondue par les tuples. Service. |
 | `Phil\AccessBundle\Application\NoCurrentMember` | Personne n'est connecté, la valeur par défaut sans SecurityBundle. |
 | `Phil\AccessBundle\Application\Contract\CurrentMember` | Le membre de la requête. |
+| `Phil\AccessBundle\Application\Contract\UserMember` | Le membre qu'est un utilisateur, pour `isGrantedForUser()`. |
 | `Phil\AccessBundle\Application\Contract\ViewAsStore` | L'endroit où le membre dont on voit le site est conservé. |
 | `Phil\AccessBundle\Application\Contract\AccessibleItem` | Un objet vérifié par la référence de ses tuples. |
 | `Phil\AccessBundle\Application\Contract\ModelContributor` | Ajoute des types et des relations au modèle. |
 | `Phil\AccessBundle\Application\Contract\TuplePartitions` | Les partitions qui contiennent des tuples, pour `phil:access:purge --all-tenants`. |
+| `Phil\AccessBundle\Application\Contract\SubjectErasure` | Supprime ce qui a été donné à un sujet sur certains types d'objets, dans chaque partition. |
 | `Phil\AccessBundle\Application\View\Share` | Un partage : niveau, membre ou groupe, fin. |
 | `Phil\AccessBundle\Application\View\Membership` | Un membre d'un groupe et la fin de l'adhésion. |
 | `Phil\AccessBundle\Application\Event\MemberJoinedGroup` | Un membre est entré dans un groupe. |
@@ -37,6 +39,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\AccessBundle\Application\Event\ViewAsStopped` | Un administrateur a cessé de voir le site comme un membre. |
 | `Phil\AccessBundle\Application\Exception\ViewAsRefused` | « Voir comme ce membre » refusé. |
 | `Phil\AccessBundle\Infrastructure\Security\AccessVoter` | `access.<level>` et `access.view_as`. |
+| `Phil\AccessBundle\Infrastructure\Security\TokenAccess` | La réponse pour la personne dont parle un jeton. |
 | `Phil\AccessBundle\Infrastructure\Security\TokenCurrentMember` | Le membre du jeton de sécurité. |
 | `Phil\AccessBundle\Infrastructure\EasyAdmin\EasyAdminAccessVoter` | `EA_ACCESS_ENTITY` et `EA_EXECUTE_ACTION`. |
 | `Phil\AccessBundle\Infrastructure\Session\SessionViewAsStore` | Le membre dont on voit le site, dans la session. |
@@ -48,9 +51,8 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\AccessBundle\Infrastructure\Twig\AccessExtension` | `access_can`, `access_visibility`, `access_viewing_as`. |
 | `Phil\AccessBundle\Infrastructure\Twig\Components\ViewAsBannerComponent` | `PhilAccess:ViewAsBanner`. |
 | `Phil\AccessBundle\Infrastructure\Twig\Components\AccessSummaryComponent` | `PhilAccess:AccessSummary`. |
-| `Phil\AccessBundle\Infrastructure\Twig\KitComponents` | Les noms des recettes du kit. |
 | `Phil\AccessBundle\Infrastructure\Console\PurgeCommand` | `phil:access:purge`, dans le locataire de la commande ou, avec `--all-tenants`, dans chaque locataire à tour de rôle. |
 | `Phil\AccessBundle\Infrastructure\Dbal\DbalTuplePartitions` | Les partitions de la table DBAL des tuples. |
+| `Phil\AccessBundle\Infrastructure\Dbal\DbalSubjectErasure` | Supprime les tuples d'un sujet dans chaque partition de la table DBAL des tuples. |
 | `Phil\AccessBundle\Infrastructure\DependencyInjection\AccessServices` | Enregistre les services. |
 | `Phil\AccessBundle\Infrastructure\DependencyInjection\CsrfProtectionPass` | Arrête un conteneur sans protection CSRF. |
-| `Phil\AccessBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass` | Nomme les recettes d'après le sous-répertoire du Toolkit. |
