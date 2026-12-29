@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=84075027c4af0a83b0db3108f02f9ffb11cdd5718bf0b5c63893966b1d12d21c -->
+<!-- phil-dev source-sha256=e2376a7b09a823499de934e46f033df841bec782568960700799cbe74e015f46 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/access-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.5.0-alpha - 2026-12-29
+
+### Ajouté
+
+- `AccessGroup::endsAt()` : quand finit une adhésion qui commence à un moment donné.
+
+### Modifié
+
+- **Rupture.** L'adhésion à un groupe dont la `duration` compte des mois ou des années finit à la fin d'un mois plus
+  court, comme les abonnements de `phil/commerce-subscription-bundle` : `P1M` à partir du 31 janvier finit le 28 ou le
+  29 février, et non plus le 3 mars. `P1Y` à partir du 29 février finit le 28 février. Les adhésions déjà données
+  gardent leur fin.
 
 ## 0.4.0-alpha - 2026-12-26
 
