@@ -6,6 +6,18 @@ All notable changes to `phil/access-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.5.1-alpha - 2027-01-01
+
+### Changed
+
+- The development requirements accept `phil/tenancy-bundle` 0.5, the minor version its main branch opens, as well as
+  0.4.
+
+### Fixed
+
+- `SubjectErasure` deletes what a person was given in every partition, or in none when a statement fails. A failure
+  midway left the rights of the partitions that followed.
+
 ## 0.5.0-alpha - 2026-12-29
 
 ### Added
